@@ -1,0 +1,11 @@
+# Bloqueios de docs/SECURITY.md §9: nenhum dado real, certificado ou configuração do legado.
+# O E0-01 completa este arquivo; nenhum bloqueio daqui sai sem decisão do IAlead.
+*.pfx
+*.p12
+*.bak
+*.bkp
+*.mdf
+*.ldf
+*.ini
+# Histórico da revisão: fica fora do repositório (README.md §1).
+revisao/
