@@ -1,6 +1,6 @@
 # Especificação técnica e arquitetural — sistema novo do Mercado
 
-**Versão 0.2.8 · 17/12/2026 · Consolidada após a revisão técnica independente (rodadas R1 a R3), corrigida na revisão de coerência documental R4 e com os ajustes finais do CD04. Arquitetura aprovada pelo revisor. A v0.2.3 acrescentou o plano de implementação; a v0.2.4 acrescentou a governança do desenvolvimento (proposta, aguardando o usuário); a v0.2.5 aplicou a revisão dessa governança e registrou a decisão sobre os dados da loja; a v0.2.6 prepara a arquitetura para agentes de IA externos (ADR-0025) e resolve os achados PI-01 a PI-08 do plano, sem mudar a baseline v0.2.2 além das correções descritas no `CHANGELOG.md`; a v0.2.7 registra as aprovações do proprietário (`REQUIREMENTS.md`, REG-05), põe a governança em vigor e publica o primeiro lote da etapa 0 ([docs/tasks/LOTE-01.md](docs/tasks/LOTE-01.md)); a v0.2.8 torna o repositório público, sem GitHub Pro (REG-06).** Mudanças em [CHANGELOG.md](CHANGELOG.md).
+**Versão 0.2.10 · 18/12/2026 · Consolidada após a revisão técnica independente (rodadas R1 a R3), corrigida na revisão de coerência documental R4 e com os ajustes finais do CD04. Arquitetura aprovada pelo revisor. A v0.2.3 acrescentou o plano de implementação; a v0.2.4 acrescentou a governança do desenvolvimento (proposta, aguardando o usuário); a v0.2.5 aplicou a revisão dessa governança e registrou a decisão sobre os dados da loja; a v0.2.6 prepara a arquitetura para agentes de IA externos (ADR-0025) e resolve os achados PI-01 a PI-08 do plano, sem mudar a baseline v0.2.2 além das correções descritas no `CHANGELOG.md`; a v0.2.7 registra as aprovações do proprietário (`REQUIREMENTS.md`, REG-05), põe a governança em vigor e publica o primeiro lote da etapa 0 ([docs/tasks/LOTE-01.md](docs/tasks/LOTE-01.md)); a v0.2.8 torna o repositório público, sem GitHub Pro (REG-06); a v0.2.9 e a v0.2.10 corrigem o LOTE-01 com as duas rodadas de revisão do IAreview.** Mudanças em [CHANGELOG.md](CHANGELOG.md).
 
 Base: `HANDOFF - novo sistema do mercado.md` e Anexos A (proposta, revisão 54) a E, **com as erratas de [ERRATA_ANEXOS.md](docs/ERRATA_ANEXOS.md)**. As decisões da seção 14 do handoff e as regras de segurança da seção 16 foram preservadas. Onde esta especificação decide algo novo, há um ADR.
 
@@ -59,6 +59,10 @@ A pasta já está montada como ficará no repositório: `AGENTS.md` na raiz e o 
 | Alta | Desempenho nos PCs antigos | 13 metas, PC de referência, amostra e aquecimento definidos, servidor que também é caixa | `TESTING.md` §9 | AC-R24 |
 
 ## 3. O que a v0.2 mudou
+
+**v0.2.10:** segunda rodada do IAreview no PR do LOTE-01, com dois pontos corrigidos. Os exemplos que os testes da verificação devem reprovar (documentos, segredos, CPF, arquivos proibidos) são montados pelo teste numa pasta temporária e nunca versionados, sem exclusão de caminho na varredura. PR só de documentos também exige que nenhum arquivo esteja em `src/`, `tests/` ou `tools/`.
+
+**v0.2.9:** o IAreview revisou o PR do LOTE-01 e apontou cinco pontos, todos corrigidos antes de qualquer ficha começar. A catraca ganhou a regra da partida e a condição (e). O E0-03a passou a depender do E0-02a, e o E0-03b, do E0-03a. O CI de documentos ficou definido para antes de as ferramentas existirem. Os nomes dos testes ligados a AC-R foram registrados no `TESTING.md` §10.
 
 **v0.2.8:** o proprietário recusou o GitHub Pro e escolheu o repositório público, onde a proteção do `main` é gratuita (`REQUIREMENTS.md`, REG-06; U3 e G5 revistas). A proteção passa a ser ligada na partida, e o E0-06a só acrescenta as verificações obrigatórias. Antes de publicar, o nome e a cidade da loja saíram dos documentos, e `SECURITY.md` §9 ganhou a regra que mantém isso.
 

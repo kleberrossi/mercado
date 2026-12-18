@@ -1,5 +1,26 @@
 # Histórico de versões da especificação
 
+## v0.2.10 · 18/12/2026 · Segunda rodada do IAreview no LOTE-01
+
+O IAreview revisou o PR #1 na cabeça `912d7f0`, confirmou os cinco pontos da v0.2.9 e apontou dois novos (PR1-R2-01 e PR1-R2-02). Os dois foram aceitos e corrigidos antes de qualquer ficha começar. Nenhuma regra, ID ou decisão mudou.
+
+| Ponto | O que mudou | Onde |
+|---|---|---|
+| PR1-R2-01. Exemplos de teste versionados | Os exemplos que a verificação deve reprovar (documentos, listas, segredos, CPF e CNPJ, arquivos proibidos) são montados pelo próprio teste numa pasta temporária e nunca versionados; o padrão barrado não aparece literal no código do teste. A varredura e o verificador não ganham exclusão de caminho, e um exemplo de teste nunca entra na lista de números sintéticos | LOTE-01: regra comum; E0-02a (item 5 e invariantes); E0-02b (item 5, invariantes e "Parar se") |
+| PR1-R2-02. Modo "documentos" com `.md` lido por teste | PR só de documentos também exige que nenhum arquivo esteja em `src/`, `tests/` ou `tools/`; o aceite do E0-06a ganha o caso de um `.md` em `tests/`, que roda como PR comum | Plano §9.2 (v1.7); LOTE-01, E0-06a (item 1, aceite e invariantes) |
+
+## v0.2.9 · 17/12/2026 · Revisão do LOTE-01 pelo IAreview
+
+O IAreview revisou o PR #1 (cabeça `a474e65`) e apontou cinco pontos no LOTE-01. Todos foram aceitos e corrigidos antes de qualquer ficha começar.
+
+| Ponto | O que mudou | Onde |
+|---|---|---|
+| 1. Partida da catraca | No PR que cria a lista, a base ainda não tem o arquivo, e só aí a condição (d) não se aplica; a lista inicial precisa ser exatamente a dos IDs sem teste. Condição nova (e): entrada que não é ID definido falha | Plano §9.3; LOTE-01, E0-02a |
+| 2. E0-03a depois do E0-02a | O atributo `[Rule]` nasce no E0-02a | LOTE-01 (ordem e E0-03a); plano, linha E0-03 e §2.2 |
+| 3. E0-03b depois do E0-03a | Os dois usam o projeto `tests/Mercado.Kernel.Tests`, que nasce no E0-03a | LOTE-01 (ordem e E0-03b) |
+| 4. CI de documentos antes das ferramentas | PR só de documentos definido (só `*.md`, sem fonte de IDs); até o E0-02b, o modo "documentos" roda a verificação completa, e nenhum modo passa sem rodar nada | Plano §9.2; LOTE-01, E0-06a e E0-02b |
+| 5. Nomes dos testes dos AC-R | Nomes dos testes do lote registrados antes da implementação, como manda o plano §9.3; nenhuma ficha cita AC-R em `[Rule]`, porque cada uma cobre só parte do critério | `TESTING.md` §10 (AC-R14, AC-R24 e AC-R25); LOTE-01 |
+
 ## v0.2.8 · 17/12/2026 · Repositório público (REG-06)
 
 O proprietário recusou o GitHub Pro e mandou deixar o repositório público. O registro, com as palavras dele, é o `REQUIREMENTS.md` REG-06.
