@@ -38,37 +38,34 @@ function Get-SolutionProjects {
     return $projects
 }
 
-function Invoke-TestProject {
+function Get-MsBuildProperty {
     param(
         [Parameter(Mandatory)][string]$RelativeProject,
-        [Parameter(Mandatory)][string]$ResultsRoot
+        [Parameter(Mandatory)][string]$Name
     )
 
-    $segments = @($RelativeProject.Split('/') | Where-Object { $_ -ne '' })
-    $projectPath = Join-Path $repoRoot ($segments -join [System.IO.Path]::DirectorySeparatorChar)
-    $projectName = [System.IO.Path]::GetFileNameWithoutExtension($projectPath)
-    $resultDirectory = Join-Path $ResultsRoot $projectName
+    $output = & dotnet msbuild $RelativeProject "-getProperty:$Name" -nologo
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0) {
+        throw ("'dotnet msbuild' avaliou '{0}' com código de saída {1}." -f $RelativeProject, $exitCode)
+    }
 
-    Invoke-CommandChecked -FilePath 'dotnet' -Arguments @(
-        'test', $projectPath,
-        '--no-build',
-        '--no-restore',
-        '--configuration', 'Release',
-        '--results-directory', $resultDirectory,
-        '--logger', 'trx;LogFileName=result.trx'
+    $value = ($output | Out-String).Trim()
+    $isBoolean = $value -eq '' -or $value.Equals('true', [System.StringComparison]::OrdinalIgnoreCase) -or $value.Equals('false', [System.StringComparison]::OrdinalIgnoreCase)
+    if (-not $isBoolean) {
+        throw ("Valor inesperado para a propriedade '{0}' do projeto '{1}': {2}" -f $Name, $RelativeProject, $value)
+    }
+
+    return $value
+}
+
+function Test-IsTestProject {
+    param(
+        [Parameter(Mandatory)][string]$RelativeProject
     )
 
-    $trxPath = Join-Path $resultDirectory 'result.trx'
-    if (-not (Test-Path -LiteralPath $trxPath)) {
-        throw ("Projeto de teste '{0}' não gerou resultado TRX; não foi possível conferir a contagem de testes." -f $RelativeProject)
-    }
-
-    [xml]$trx = Get-Content -LiteralPath $trxPath -Raw -Encoding UTF8
-    $counters = $trx.SelectSingleNode('//Counters')
-    $total = if ($null -ne $counters) { [int]$counters.GetAttribute('total') } else { 0 }
-    if ($total -le 0) {
-        throw ("Projeto de teste '{0}' não contém nenhum teste." -f $RelativeProject)
-    }
+    $value = Get-MsBuildProperty -RelativeProject $RelativeProject -Name 'IsTestProject'
+    return $value.Equals('true', [System.StringComparison]::OrdinalIgnoreCase)
 }
 
 $steps = [System.Collections.Generic.List[object]]::new()
@@ -106,7 +103,7 @@ Add-VerifyStep -Name 'tests' -Action {
     $solutionPath = Join-Path $repoRoot $solution
     $testProjects = @(
         Get-SolutionProjects -SolutionPath $solutionPath |
-            Where-Object { $_.StartsWith('tests/', [System.StringComparison]::OrdinalIgnoreCase) } |
+            Where-Object { Test-IsTestProject -RelativeProject $_ } |
             Sort-Object
     )
 
@@ -115,14 +112,15 @@ Add-VerifyStep -Name 'tests' -Action {
         return
     }
 
-    $resultsRoot = Join-Path $repoRoot 'artifacts/test-results'
-    if (Test-Path -LiteralPath $resultsRoot) {
-        Remove-Item -LiteralPath $resultsRoot -Recurse -Force
-    }
-    New-Item -ItemType Directory -Force -Path $resultsRoot | Out-Null
-
     foreach ($testProject in $testProjects) {
-        Invoke-TestProject -RelativeProject $testProject -ResultsRoot $resultsRoot
+        Invoke-CommandChecked -FilePath 'dotnet' -Arguments @(
+            'test',
+            '--project', $testProject,
+            '--no-build',
+            '--no-restore',
+            '--configuration', 'Release',
+            '--minimum-expected-tests', '1'
+        )
     }
 }
 
