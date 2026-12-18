@@ -1,6 +1,6 @@
 # LOTE-01 — Fundação: repositório, verificação, CI, Kernel e ferramenta de arquitetura
 
-Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.7, §3 · corrigido com as duas rodadas de revisão do IAreview antes de iniciar (v0.2.9 e v0.2.10) · **Imutável depois de iniciado** (`GOVERNANCE.md` §11, item 6).
+Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.7, §3 · corrigido com as duas rodadas de revisão do IAreview antes de iniciar (v0.2.9 e v0.2.10) e com o adendo PR1-R2-03 (v0.2.11), antes de o E0-02a começar · **Cada ficha é imutável depois de iniciada** (`GOVERNANCE.md` §11, item 6); uma ficha ainda não iniciada só muda por PR do IAlead, com a classe dela.
 
 ## Cabeçalho
 
@@ -54,6 +54,7 @@ Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUI
 - Usar as ferramentas de teste do `TESTING.md` §1: xUnit v3 em todo projeto de teste e FsCheck para propriedade.
 - Nomes dos testes ligados a AC-R: os que este lote cria já estão em `TESTING.md` §10, nas linhas AC-R14, AC-R24 e AC-R25, como manda o plano §9.3. Use exatamente esses nomes; pode haver teste a mais. Se um nome precisar mudar, a matriz muda no mesmo PR. Nenhuma ficha deste lote cita AC-R em `[Rule]`: cada uma cobre só parte do critério, que continua na catraca.
 - Exemplos de teste da verificação (documentos, listas da catraca, segredos, CPF e CNPJ, arquivos proibidos) são montados pelo próprio teste numa pasta temporária e nunca versionados. O padrão barrado também não aparece literal no código do teste: o teste o compõe na execução (por exemplo, calcula os dígitos do CPF). A varredura e o verificador não ganham exclusão de caminho para acomodar testes.
+- O mesmo vale para os `[Rule]` de exemplo: ficam fora dos assemblies que a verificação lê. A lógica da catraca é testada com entradas em memória (IDs definidos, citações dos testes, lista e base); onde for preciso um assembly com `[Rule]`, o próprio teste o compila numa pasta temporária. Nenhum exemplo cita ID real, para nenhuma regra sair da catraca sem teste de verdade. A verificação lê todos os assemblies de teste da solução, sem exclusão.
 - `CHANGELOG.md`: nenhuma ficha deste lote muda algo para quem usa o sistema. Basta uma linha por ficha na seção `## Sistema — em desenvolvimento`, que o E0-01 cria no topo.
 
 **Fechamento:** o IAlead fecha este lote no cabeçalho do LOTE-02 (`GOVERNANCE.md` §5.5).
@@ -188,7 +189,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
    - aplica a catraca `tests/rules-without-tests.txt` com as condições (a) a (e) do plano §9.3, inclusive a partida da catraca, recebendo a base do PR por parâmetro: no CI, o SHA base; na máquina, `git merge-base HEAD origin/main`.
 3. No fluxo do CI, passar o SHA base do PR à `verify.ps1` e buscar o histórico necessário para o `merge-base`.
 4. `tests/rules-without-tests.txt` inicial com todos os IDs definidos, porque ainda não há teste: um por linha, em ordem. Este PR é a partida da catraca (plano §9.3): a base ainda não tem o arquivo, e só por isso a condição (d) não se aplica a ele. A lista inicial passa só se for exatamente a dos IDs definidos sem teste, conferida por (a), (b) e (e).
-5. Testes da própria ferramenta em `tests/Mercado.Verification.Tests`, com documentos e listas de exemplo montados pelo próprio teste numa pasta temporária, nunca versionados (regra comum do lote):
+5. Testes da própria ferramenta em `tests/Mercado.Verification.Tests`, com documentos e listas de exemplo montados pelo próprio teste numa pasta temporária, nunca versionados (regra comum do lote). As condições (a) a (e) são testadas com entradas em memória. A leitura dos `[Rule]` pelos metadados, inclusive o atributo comentado que não conta, é testada com um assembly que o próprio teste compila numa pasta temporária. Nenhum `[Rule]` de exemplo fica em projeto da solução, e nenhum cita ID real:
    - cada condição, de (a) a (e), reprova o caso errado e aprova o caso certo;
    - a exceção de (d), regra nova no mesmo PR, aprova;
    - a partida: base sem o arquivo e lista inicial exata aprova; a mesma lista com uma entrada que não é ID definido reprova;
@@ -222,6 +223,7 @@ Além disso, a `verify.ps1` fica verde com a lista inicial.
 - O resultado é o mesmo em Windows e Linux: fim de linha, UTF-8 e ordem estável na matriz e na lista.
 - C1 a C13 vêm só do `MIGRATION_SPEC.md` e não se confundem com as pendências C do contador, no `OPEN_QUESTIONS.md`.
 - Nenhum documento ou lista de exemplo fica versionado: o verificador do E0-02b confere todo `.md` do repositório e reprovaria um exemplo com ID inexistente.
+- A ferramenta lê os `[Rule]` de todos os assemblies de teste da solução, sem lista de exclusão. `tests/Mercado.Verification.Tests` não tem `[Rule]` compilado: um exemplo com ID inexistente reprovaria o repositório por (c), e um com ID real tiraria a regra da catraca sem teste.
 
 **Pendências:** nenhuma.
 
@@ -396,7 +398,7 @@ Classe: B · Executor: IAexec · Branch: `feat/E0-P9-ferramenta-arquitetura` · 
 - `PROJECT_STRUCTURE.md` §3 e `MODULES.md` §3, só para o item 1.
 
 **Fazer:**
-1. Projeto `tests/Mercado.Architecture.Tests`, com as conferências dos 9 itens escritas como funções reutilizáveis. O E0-04 as aplica à solução real.
+1. Projeto `tests/Mercado.Architecture.Tests`, com as conferências dos 9 itens escritas como funções reutilizáveis que recebem o conjunto de assemblies a conferir. O E0-04 as aplica só aos assemblies do produto, nunca ao laboratório.
 2. Projetos de laboratório em `tests/ArchitectureLab/`, fora do produto e referenciados só pelos testes: um esqueleto limpo e uma violação de cada item. Tipos do Kernel que ainda não existam, como `Actor` e `IDomainEventHandler<T>`, podem ser imitados no laboratório.
 3. Testes: cada conferência acusa a violação do seu item no laboratório e não acusa nada no esqueleto limpo.
 4. Começar pelo NetArchTest. Para um item que ele não detectar, usar a alternativa do plano, só para esse item.

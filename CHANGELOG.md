@@ -1,5 +1,16 @@
 # Histórico de versões da especificação
 
+## v0.2.11 · 18/12/2026 · Adendo PR1-R2-03 ao LOTE-01
+
+O IAreview mandou uma nota que não chegou antes da integração do PR #1: os `[Rule]` de exemplo dos testes da catraca ficavam de fora da regra dos exemplos não versionados. O E0-02a ainda não começou, então a ficha é corrigida no lugar (`GOVERNANCE.md` §11, item 6). Nenhuma regra, ID ou decisão mudou.
+
+| Ponto | O que mudou | Onde |
+|---|---|---|
+| PR1-R2-03. `[Rule]` de exemplo | Ficam fora dos assemblies que a verificação lê: as condições da catraca são testadas com entradas em memória, e a leitura dos metadados, com um assembly compilado pelo teste numa pasta temporária. Nenhum exemplo cita ID real, e a verificação lê todos os assemblies de teste da solução, sem exclusão | LOTE-01: regra comum; E0-02a (item 5 e invariantes) |
+| Imutabilidade por ficha | O cabeçalho dizia "imutável depois de iniciado", como se valesse para o lote; vale por ficha, como no `GOVERNANCE.md` §11, item 6 | LOTE-01, cabeçalho |
+| Laboratório do E0-P9 | As conferências recebem o conjunto de assemblies; o E0-04 as aplica só ao produto | LOTE-01, E0-P9 (item 1); plano, linha E0-04 (v1.8) |
+| `[Rule]` do módulo modelo | O E0-05 cita só ID real que o teste prova, nunca ID fictício | Plano, linha E0-05 (v1.8) |
+
 ## v0.2.10 · 18/12/2026 · Segunda rodada do IAreview no LOTE-01
 
 O IAreview revisou o PR #1 na cabeça `912d7f0`, confirmou os cinco pontos da v0.2.9 e apontou dois novos (PR1-R2-01 e PR1-R2-02). Os dois foram aceitos e corrigidos antes de qualquer ficha começar. Nenhuma regra, ID ou decisão mudou.
