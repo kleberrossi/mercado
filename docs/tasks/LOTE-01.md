@@ -1,6 +1,6 @@
 # LOTE-01 — Fundação: repositório, verificação, CI, Kernel e ferramenta de arquitetura
 
-Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.4, §3 · **Imutável depois de iniciado** (`GOVERNANCE.md` §11, item 6).
+Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.6, §3 · corrigido com a revisão do IAreview antes de iniciar (v0.2.9) · **Imutável depois de iniciado** (`GOVERNANCE.md` §11, item 6).
 
 ## Cabeçalho
 
@@ -20,16 +20,17 @@ Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUI
 | 1 | E0-01 — Repositório e esqueleto | C | IAexec | — |
 | 2 | E0-06a — CI básico | C | IAexec | E0-01 |
 | 3 | E0-02a — Rastreabilidade e catraca | C | IAexec | E0-01 |
-| 3 | E0-03a — Kernel: números | C | IAexec | E0-01 |
 | 3 | E0-P9 — Ferramenta dos testes de arquitetura | B | IAexec | E0-01 |
 | 4 | E0-02b — Verificador de documentos e varredura | C | IAexec | E0-02a |
-| 4 | E0-03b — Kernel: identificadores, resultado, relógio, `Actor` e eventos | C | IAexec | E0-01 |
+| 4 | E0-03a — Kernel: números | C | IAexec | E0-02a (o atributo `[Rule]`) |
+| 5 | E0-03b — Kernel: identificadores, resultado, relógio, `Actor` e eventos | C | IAexec | E0-03a (o projeto `tests/Mercado.Kernel.Tests`) |
 
 **Paralelismo.**
 - E0-01 e E0-06a andam em sequência.
 - As fichas da ordem 3 podem começar com o E0-01 integrado, mas só são integradas depois do E0-06a, com CI.
-- No máximo 3 PRs B ou C esperam revisão ao mesmo tempo (`GOVERNANCE.md` §6, item 6); as fichas da ordem 4 entram quando abrir vaga.
+- No máximo 3 PRs B ou C esperam revisão ao mesmo tempo (`GOVERNANCE.md` §6, item 6); as fichas seguintes entram quando abrir vaga.
 - E0-02a e E0-02b mexem na mesma ferramenta e na `verify.ps1`, por isso vão em sequência.
+- O E0-03a usa o atributo `[Rule]`, que nasce no E0-02a; o E0-03b usa o projeto `tests/Mercado.Kernel.Tests`, que nasce no E0-03a. Cada uma começa com a anterior integrada.
 
 **Partida, antes de existir CI** (plano §3.1, "Partida"; `GOVERNANCE.md` §17):
 1. A especificação aprovada já está no `main` pelo commit inicial do IAlead.
@@ -51,6 +52,7 @@ Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUI
 - Seguir o `AGENTS.md` inteiro: proibições (§3), quando parar (§5), fluxo (§6), qualidade dos testes (§8) e relatório (§9).
 - Pôr no PR o rótulo da classe e justificar no PR cada pacote novo (`AGENTS.md` §3, item 10). As versões ficam no `Directory.Packages.props`.
 - Usar as ferramentas de teste do `TESTING.md` §1: xUnit v3 em todo projeto de teste e FsCheck para propriedade.
+- Nomes dos testes ligados a AC-R: os que este lote cria já estão em `TESTING.md` §10, nas linhas AC-R14, AC-R24 e AC-R25, como manda o plano §9.3. Use exatamente esses nomes; pode haver teste a mais. Se um nome precisar mudar, a matriz muda no mesmo PR. Nenhuma ficha deste lote cita AC-R em `[Rule]`: cada uma cobre só parte do critério, que continua na catraca.
 - `CHANGELOG.md`: nenhuma ficha deste lote muda algo para quem usa o sistema. Basta uma linha por ficha na seção `## Sistema — em desenvolvimento`, que o E0-01 cria no topo.
 
 **Fechamento:** o IAlead fecha este lote no cabeçalho do LOTE-02 (`GOVERNANCE.md` §5.5).
@@ -133,10 +135,10 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-06a-ci` · Depende de: E0-01; 
 1. Um fluxo em `.github/workflows/` para os PRs e para os pushes no `main`:
    - Linux em todo PR; Windows nos PRs com rótulo `classe-B` ou `classe-C` e em todo push no `main` (`GOVERNANCE.md` §10.2);
    - PR em rascunho roda só compilação e testes de unidade; PR pronto roda a verificação completa;
-   - PR só de documentos (só `*.md`) roda só os passos de documentos da `verify.ps1`, que chegam com o E0-02a e o E0-02b;
+   - PR só de documentos: todos os arquivos mudados são `*.md` e nenhum é fonte de IDs da catraca (`DOMAIN_RULES.md`, `FISCAL_SPEC.md`, `SYNC_PROTOCOL.md`, `MIGRATION_SPEC.md` e `TESTING.md`). Ele roda a `verify.ps1` no modo "documentos" (item 2), só no Linux;
    - execução superada por push novo é cancelada;
    - o SDK vem do `global.json`, as ações de terceiros ficam fixadas por SHA, as `permissions` são mínimas (leitura do conteúdo) e nenhum segredo é usado.
-2. A `verify.ps1` ganha os modos "rascunho" e "documentos"; o modo completo continua o padrão. Nenhum passo de verificação existe só no CI.
+2. A `verify.ps1` ganha os modos "rascunho" e "documentos"; o modo completo continua o padrão. Nenhum passo de verificação existe só no CI. Os passos de documentos (verificador de referências e varredura) só chegam com o E0-02b. Até lá, o modo "documentos" roda a verificação completa e diz isso no resumo; o E0-02b troca esse comportamento pelos passos dele.
 3. Nomes de verificação estáveis, para o PO marcá-los como obrigatórios.
 4. Registrar no PR o tempo e os minutos de cada execução em Linux e em Windows (G4).
 
@@ -147,11 +149,13 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-06a-ci` · Depende de: E0-01; 
 - **Integração recusada com CI vermelho:** um commit que quebra a formatação deixa o CI vermelho e o `gh pr merge` é recusado. Depois o commit é desfeito por um commit novo e o PR volta ao verde. O PR traz as saídas resumidas.
 - Com o token do OpenCode, `gh api repos/<dono>/<repo>/branches/main/protection` responde 403, e o PR traz a resposta. O IAlead faz a mesma conferência com o token dele e comenta no PR antes de integrar.
 - A verificação obrigatória sempre informa um resultado: nenhum PR fica parado esperando uma verificação que um filtro de caminho deixou de rodar.
+- Um PR só de documentos fica verde rodando a verificação completa no Linux, e o resumo diz que o modo "documentos" ainda não tem passos próprios. Um PR que muda só o `docs/DOMAIN_RULES.md` não conta como só de documentos e roda como PR comum. O PR traz as duas saídas resumidas.
 
 **Invariantes e bordas:**
 - O fluxo não tem permissão de escrita nem acesso a segredo, e não usa `pull_request_target`.
 - O rótulo de classe é lido no evento do PR; mudar o rótulo dispara uma execução nova.
 - O CI roda exatamente a `verify.ps1`.
+- Nenhum modo passa sem rodar ao menos um passo. Um PR que mistura `*.md` com outro arquivo, ou que mexe numa fonte de IDs, nunca usa o modo "documentos".
 
 **Pendências:** G4 (o custo é medido aqui; se o plano do GitHub apertar, vale `GOVERNANCE.md` §10.3).
 
@@ -180,30 +184,38 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
    - lê os IDs **definidos** nas fontes acima. Um ID existe quando abre uma linha de tabela no seu documento de origem; menção em outro lugar não define;
    - lê os `[Rule]` dos assemblies de teste compilados, pelos metadados e não pelo texto do código, de modo que um atributo comentado não conta;
    - gera `artifacts/rules-matrix.md`, com regra × testes;
-   - aplica a catraca `tests/rules-without-tests.txt` com as condições (a) a (d) do plano §9.3, recebendo a base do PR por parâmetro: no CI, o SHA base; na máquina, `git merge-base HEAD origin/main`.
+   - aplica a catraca `tests/rules-without-tests.txt` com as condições (a) a (e) do plano §9.3, inclusive a partida da catraca, recebendo a base do PR por parâmetro: no CI, o SHA base; na máquina, `git merge-base HEAD origin/main`.
 3. No fluxo do CI, passar o SHA base do PR à `verify.ps1` e buscar o histórico necessário para o `merge-base`.
-4. `tests/rules-without-tests.txt` inicial com todos os IDs definidos, porque ainda não há teste: um por linha, em ordem.
+4. `tests/rules-without-tests.txt` inicial com todos os IDs definidos, porque ainda não há teste: um por linha, em ordem. Este PR é a partida da catraca (plano §9.3): a base ainda não tem o arquivo, e só por isso a condição (d) não se aplica a ele. A lista inicial passa só se for exatamente a dos IDs definidos sem teste, conferida por (a), (b) e (e).
 5. Testes da própria ferramenta em `tests/Mercado.Verification.Tests`, com documentos e listas de exemplo:
-   - cada condição, de (a) a (d), reprova o caso errado e aprova o caso certo;
-   - a exceção de (d), regra nova no mesmo PR, aprova.
+   - cada condição, de (a) a (e), reprova o caso errado e aprova o caso certo;
+   - a exceção de (d), regra nova no mesmo PR, aprova;
+   - a partida: base sem o arquivo e lista inicial exata aprova; a mesma lista com uma entrada que não é ID definido reprova;
+   - base indisponível reprova.
+
+   Os nomes desses testes são os registrados em `TESTING.md` §10, linha AC-R24.
 6. Pôr os três projetos novos na árvore do `PROJECT_STRUCTURE.md` §2. No `TESTING.md` §2, dizer onde fica o atributo e como gerar a matriz.
 
 **Não fazer:**
 - verificador de referências, varredura de segredos e consulta de vulnerabilidades (E0-02b);
 - testes de regra de negócio;
-- mudar IDs ou documentos de regra.
+- mudar IDs ou documentos de regra;
+- citar AC-R24 em `[Rule]`: esta ficha entrega só o mecanismo, e o resto do critério (corte de energia e métricas) vem depois. O AC-R24 fica na catraca.
 
 **Aceite:** AC-R24 (mecanismo). O PR mostra cada caso abaixo, com a saída resumida:
 - ID sem teste e fora da lista: falha;
 - ID da lista que já tem teste: falha;
 - teste citando ID inexistente: falha;
 - ID acrescentado à lista em relação à base: falha;
-- o mesmo acréscimo, com a regra nova no PR: passa.
+- o mesmo acréscimo, com a regra nova no PR: passa;
+- entrada da lista que não é ID definido: falha;
+- a lista inicial, com a base sem o arquivo: passa.
 
 Além disso, a `verify.ps1` fica verde com a lista inicial.
 
 **Invariantes e bordas:**
 - A lista só encolhe, salvo regra nova no mesmo PR. Mexer nela é sempre classe C (`GOVERNANCE.md` §4.2).
+- A exceção da partida vale só quando o arquivo não existe na base. Com o arquivo na base, (d) vale sempre; apagar a lista num PR faz (a) falhar para todo ID sem teste.
 - Um ID definido duas vezes, na mesma fonte ou em duas, falha com a indicação dos dois lugares.
 - Sem base disponível (clone raso no CI, ou sem `origin/main` na máquina), a condição (d) **falha**; nunca passa por omissão.
 - O resultado é o mesmo em Windows e Linux: fim de linha, UTF-8 e ordem estável na matriz e na lista.
@@ -246,13 +258,14 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02b-documentos` · Depende de:
    - chaves privadas e tokens com forma conhecida;
    - CPF e CNPJ com dígito verificador válido, salvo os números sintéticos de uma lista curta na configuração da varredura. Essa configuração é classe C.
 3. `dotnet list package --vulnerable --include-transitive`: qualquer vulnerabilidade faz a verificação falhar.
-4. Os passos novos entram na `verify.ps1`. O modo "documentos" do CI roda o verificador de referências e a varredura.
-5. Testes da ferramenta, com um exemplo que passa e outro que falha para cada conferência.
+4. Os passos novos entram na `verify.ps1`. O modo "documentos" passa a rodar só o verificador de referências e a varredura, no lugar da verificação completa que o E0-06a deixou provisoriamente.
+5. Testes da ferramenta, com um exemplo que passa e outro que falha para cada conferência. Os do verificador de referências têm os nomes registrados em `TESTING.md` §10, linha AC-R25.
 6. Corrigir as referências quebradas que o verificador achar nos documentos, **sem mudar regra**. Se a correção exigir mudar regra ou decisão, listar no PR e parar.
 
 **Não fazer:**
 - mudar regra, ID ou decisão;
-- revisar a coerência do conteúdo, que é a auditoria do IAreview no fim da etapa (AC-R25).
+- revisar a coerência do conteúdo, que é a auditoria do IAreview no fim da etapa (AC-R25);
+- citar AC-R25 em `[Rule]`: esta ficha cobre só a parte automática, e a revisão humana continua pendente. O AC-R25 fica na catraca.
 
 **Aceite:** AC-R25, na parte automática. O PR mostra uma falha de cada tipo e a verificação verde no fim. Os tipos são: ID, ADR, seção, link, segredo, CPF válido, arquivo `.pfx` e pacote vulnerável.
 
@@ -272,7 +285,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02b-documentos` · Depende de:
 
 ## E0-03a — Kernel: números
 
-Classe: C · Executor: IAexec · Branch: `feat/E0-03a-numeros` · Depende de: E0-01 (integra depois do E0-06a)
+Classe: C · Executor: IAexec · Branch: `feat/E0-03a-numeros` · Depende de: E0-02a (o atributo `[Rule]`)
 
 **Objetivo:** dinheiro, quantidade, preço unitário e percentual exatos, com um único ponto de arredondamento e rateio pelos maiores restos, provados por testes de propriedade.
 
@@ -289,7 +302,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-03a-numeros` · Depende de: E0
 3. Contexto `checked` em toda aritmética com `long` do Kernel. Estouro é defeito: lança exceção, nunca devolve valor errado.
 4. O rateio pelos maiores restos de VEN-010, com o desempate da regra.
 5. Os limites de valor que o ADR-0004 manda documentar, escritos no `CONTRACTS.md` §3 e testados.
-6. Projeto `tests/Mercado.Kernel.Tests`, com unidade e propriedade. Os testes de ITM-009 e VEN-010 levam `[Rule]`, e esses dois IDs saem da catraca se o E0-02a já estiver integrado.
+6. Projeto `tests/Mercado.Kernel.Tests`, com unidade e propriedade, que o E0-03b também usa. Os testes de ITM-009 e VEN-010 levam `[Rule]`, e esses dois IDs saem da catraca neste PR. Os testes ligados ao AC-R14 têm os nomes registrados em `TESTING.md` §10.
 7. Rodar o Stryker.NET uma vez no Kernel e registrar no PR a nota e os mutantes sobreviventes, com o porquê de cada um. A configuração do noturno é do E0-06b.
 
 **Não fazer:**
@@ -321,7 +334,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-03a-numeros` · Depende de: E0
 
 ## E0-03b — Kernel: identificadores, resultado, relógio, `Actor` e eventos
 
-Classe: C · Executor: IAexec · Branch: `feat/E0-03b-base` · Depende de: E0-01 (integra depois do E0-06a)
+Classe: C · Executor: IAexec · Branch: `feat/E0-03b-base` · Depende de: E0-03a (o projeto `tests/Mercado.Kernel.Tests`)
 
 **Objetivo:** os tipos de identidade, erro esperado, tempo, quem age e eventos que todo módulo usa, sem dependência de infraestrutura.
 
@@ -339,7 +352,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-03b-base` · Depende de: E0-01
 4. `IClock`, com hora UTC e fuso `America/Sao_Paulo`, e um relógio controlável para os testes.
 5. `Actor`, conforme o ADR-0025, item 1: tipos `User`, `Terminal` e `System`, mais `Integration` reservado; o canal usa os valores do item 2.
 6. Os contratos `IDomainEvent`, `IDomainEventHandler<T>`, `ICommandHandler<TCommand, TResult>` e `IQueryHandler<TQuery, TResult>`, e o contrato da unidade de trabalho que despacha os eventos antes do commit (ADR-0014). Só contratos, sem persistência.
-7. Testes de unidade em `tests/Mercado.Kernel.Tests`.
+7. Testes de unidade em `tests/Mercado.Kernel.Tests`, o projeto criado pelo E0-03a.
 
 **Não fazer:**
 - a implementação da unidade de trabalho, que vem com a persistência (E2-01 e E3-01);
