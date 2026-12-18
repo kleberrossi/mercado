@@ -1,6 +1,6 @@
 # LOTE-01 — Fundação: repositório, verificação, CI, Kernel e ferramenta de arquitetura
 
-Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.6, §3 · corrigido com a revisão do IAreview antes de iniciar (v0.2.9) · **Imutável depois de iniciado** (`GOVERNANCE.md` §11, item 6).
+Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.7, §3 · corrigido com as duas rodadas de revisão do IAreview antes de iniciar (v0.2.9 e v0.2.10) · **Imutável depois de iniciado** (`GOVERNANCE.md` §11, item 6).
 
 ## Cabeçalho
 
@@ -53,6 +53,7 @@ Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUI
 - Pôr no PR o rótulo da classe e justificar no PR cada pacote novo (`AGENTS.md` §3, item 10). As versões ficam no `Directory.Packages.props`.
 - Usar as ferramentas de teste do `TESTING.md` §1: xUnit v3 em todo projeto de teste e FsCheck para propriedade.
 - Nomes dos testes ligados a AC-R: os que este lote cria já estão em `TESTING.md` §10, nas linhas AC-R14, AC-R24 e AC-R25, como manda o plano §9.3. Use exatamente esses nomes; pode haver teste a mais. Se um nome precisar mudar, a matriz muda no mesmo PR. Nenhuma ficha deste lote cita AC-R em `[Rule]`: cada uma cobre só parte do critério, que continua na catraca.
+- Exemplos de teste da verificação (documentos, listas da catraca, segredos, CPF e CNPJ, arquivos proibidos) são montados pelo próprio teste numa pasta temporária e nunca versionados. O padrão barrado também não aparece literal no código do teste: o teste o compõe na execução (por exemplo, calcula os dígitos do CPF). A varredura e o verificador não ganham exclusão de caminho para acomodar testes.
 - `CHANGELOG.md`: nenhuma ficha deste lote muda algo para quem usa o sistema. Basta uma linha por ficha na seção `## Sistema — em desenvolvimento`, que o E0-01 cria no topo.
 
 **Fechamento:** o IAlead fecha este lote no cabeçalho do LOTE-02 (`GOVERNANCE.md` §5.5).
@@ -135,7 +136,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-06a-ci` · Depende de: E0-01; 
 1. Um fluxo em `.github/workflows/` para os PRs e para os pushes no `main`:
    - Linux em todo PR; Windows nos PRs com rótulo `classe-B` ou `classe-C` e em todo push no `main` (`GOVERNANCE.md` §10.2);
    - PR em rascunho roda só compilação e testes de unidade; PR pronto roda a verificação completa;
-   - PR só de documentos: todos os arquivos mudados são `*.md` e nenhum é fonte de IDs da catraca (`DOMAIN_RULES.md`, `FISCAL_SPEC.md`, `SYNC_PROTOCOL.md`, `MIGRATION_SPEC.md` e `TESTING.md`). Ele roda a `verify.ps1` no modo "documentos" (item 2), só no Linux;
+   - PR só de documentos: todos os arquivos mudados são `*.md`, nenhum é fonte de IDs da catraca (`DOMAIN_RULES.md`, `FISCAL_SPEC.md`, `SYNC_PROTOCOL.md`, `MIGRATION_SPEC.md` e `TESTING.md`) e nenhum fica em `src/`, `tests/` ou `tools/`, onde um `.md` pode ser lido por código ou teste. Ele roda a `verify.ps1` no modo "documentos" (item 2), só no Linux;
    - execução superada por push novo é cancelada;
    - o SDK vem do `global.json`, as ações de terceiros ficam fixadas por SHA, as `permissions` são mínimas (leitura do conteúdo) e nenhum segredo é usado.
 2. A `verify.ps1` ganha os modos "rascunho" e "documentos"; o modo completo continua o padrão. Nenhum passo de verificação existe só no CI. Os passos de documentos (verificador de referências e varredura) só chegam com o E0-02b. Até lá, o modo "documentos" roda a verificação completa e diz isso no resumo; o E0-02b troca esse comportamento pelos passos dele.
@@ -149,13 +150,13 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-06a-ci` · Depende de: E0-01; 
 - **Integração recusada com CI vermelho:** um commit que quebra a formatação deixa o CI vermelho e o `gh pr merge` é recusado. Depois o commit é desfeito por um commit novo e o PR volta ao verde. O PR traz as saídas resumidas.
 - Com o token do OpenCode, `gh api repos/<dono>/<repo>/branches/main/protection` responde 403, e o PR traz a resposta. O IAlead faz a mesma conferência com o token dele e comenta no PR antes de integrar.
 - A verificação obrigatória sempre informa um resultado: nenhum PR fica parado esperando uma verificação que um filtro de caminho deixou de rodar.
-- Um PR só de documentos fica verde rodando a verificação completa no Linux, e o resumo diz que o modo "documentos" ainda não tem passos próprios. Um PR que muda só o `docs/DOMAIN_RULES.md` não conta como só de documentos e roda como PR comum. O PR traz as duas saídas resumidas.
+- Um PR só de documentos fica verde rodando a verificação completa no Linux, e o resumo diz que o modo "documentos" ainda não tem passos próprios. Um PR que muda só o `docs/DOMAIN_RULES.md` não conta como só de documentos e roda como PR comum; um PR que muda só um `.md` em `tests/` também roda como PR comum. O PR traz as três saídas resumidas.
 
 **Invariantes e bordas:**
 - O fluxo não tem permissão de escrita nem acesso a segredo, e não usa `pull_request_target`.
 - O rótulo de classe é lido no evento do PR; mudar o rótulo dispara uma execução nova.
 - O CI roda exatamente a `verify.ps1`.
-- Nenhum modo passa sem rodar ao menos um passo. Um PR que mistura `*.md` com outro arquivo, ou que mexe numa fonte de IDs, nunca usa o modo "documentos".
+- Nenhum modo passa sem rodar ao menos um passo. Um PR que mistura `*.md` com outro arquivo, que mexe numa fonte de IDs ou que mexe em qualquer arquivo de `src/`, `tests/` ou `tools/` nunca usa o modo "documentos".
 
 **Pendências:** G4 (o custo é medido aqui; se o plano do GitHub apertar, vale `GOVERNANCE.md` §10.3).
 
@@ -187,7 +188,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
    - aplica a catraca `tests/rules-without-tests.txt` com as condições (a) a (e) do plano §9.3, inclusive a partida da catraca, recebendo a base do PR por parâmetro: no CI, o SHA base; na máquina, `git merge-base HEAD origin/main`.
 3. No fluxo do CI, passar o SHA base do PR à `verify.ps1` e buscar o histórico necessário para o `merge-base`.
 4. `tests/rules-without-tests.txt` inicial com todos os IDs definidos, porque ainda não há teste: um por linha, em ordem. Este PR é a partida da catraca (plano §9.3): a base ainda não tem o arquivo, e só por isso a condição (d) não se aplica a ele. A lista inicial passa só se for exatamente a dos IDs definidos sem teste, conferida por (a), (b) e (e).
-5. Testes da própria ferramenta em `tests/Mercado.Verification.Tests`, com documentos e listas de exemplo:
+5. Testes da própria ferramenta em `tests/Mercado.Verification.Tests`, com documentos e listas de exemplo montados pelo próprio teste numa pasta temporária, nunca versionados (regra comum do lote):
    - cada condição, de (a) a (e), reprova o caso errado e aprova o caso certo;
    - a exceção de (d), regra nova no mesmo PR, aprova;
    - a partida: base sem o arquivo e lista inicial exata aprova; a mesma lista com uma entrada que não é ID definido reprova;
@@ -220,6 +221,7 @@ Além disso, a `verify.ps1` fica verde com a lista inicial.
 - Sem base disponível (clone raso no CI, ou sem `origin/main` na máquina), a condição (d) **falha**; nunca passa por omissão.
 - O resultado é o mesmo em Windows e Linux: fim de linha, UTF-8 e ordem estável na matriz e na lista.
 - C1 a C13 vêm só do `MIGRATION_SPEC.md` e não se confundem com as pendências C do contador, no `OPEN_QUESTIONS.md`.
+- Nenhum documento ou lista de exemplo fica versionado: o verificador do E0-02b confere todo `.md` do repositório e reprovaria um exemplo com ID inexistente.
 
 **Pendências:** nenhuma.
 
@@ -259,7 +261,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02b-documentos` · Depende de:
    - CPF e CNPJ com dígito verificador válido, salvo os números sintéticos de uma lista curta na configuração da varredura. Essa configuração é classe C.
 3. `dotnet list package --vulnerable --include-transitive`: qualquer vulnerabilidade faz a verificação falhar.
 4. Os passos novos entram na `verify.ps1`. O modo "documentos" passa a rodar só o verificador de referências e a varredura, no lugar da verificação completa que o E0-06a deixou provisoriamente.
-5. Testes da ferramenta, com um exemplo que passa e outro que falha para cada conferência. Os do verificador de referências têm os nomes registrados em `TESTING.md` §10, linha AC-R25.
+5. Testes da ferramenta, com um exemplo que passa e outro que falha para cada conferência. Os exemplos (documentos, segredos, chave privada, CPF e CNPJ válidos, arquivo `.pfx`) são montados pelo próprio teste numa pasta temporária e nunca versionados; o padrão barrado não aparece literal no código do teste (regra comum do lote). Os do verificador de referências têm os nomes registrados em `TESTING.md` §10, linha AC-R25.
 6. Corrigir as referências quebradas que o verificador achar nos documentos, **sem mudar regra**. Se a correção exigir mudar regra ou decisão, listar no PR e parar.
 
 **Não fazer:**
@@ -270,7 +272,8 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02b-documentos` · Depende de:
 **Aceite:** AC-R25, na parte automática. O PR mostra uma falha de cada tipo e a verificação verde no fim. Os tipos são: ID, ADR, seção, link, segredo, CPF válido, arquivo `.pfx` e pacote vulnerável.
 
 **Invariantes e bordas:**
-- A varredura olha todo o conteúdo versionado, inclusive testes e documentos; só `.git/` fica de fora.
+- A varredura olha todo o conteúdo versionado, inclusive testes e documentos; só `.git/` fica de fora. Nem a varredura nem o verificador ganham exclusão de caminho; um exemplo de teste que só passa com exclusão está no lugar errado.
+- O CPF ou CNPJ de um teste nunca entra na lista de números sintéticos para a verificação ficar verde: a lista serve a dados sintéticos usados como dado, não a exemplos que devem falhar.
 - A lista de números sintéticos aceita só números exatos, nunca padrões, e cada entrada diz de onde veio.
 - Falha de rede na consulta de vulnerabilidades faz a verificação falhar; nunca passa.
 - A mensagem de erro traz arquivo e linha, sem repetir na saída o segredo encontrado.
@@ -279,6 +282,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02b-documentos` · Depende de:
 
 **Parar se:**
 - uma referência só se resolver mudando regra ou decisão;
+- a verificação só ficar verde com exclusão de caminho, ou com um exemplo de teste na lista de sintéticos;
 - a varredura achar algo que pareça dado real. Nesse caso, pare sem copiar o dado para o PR nem para o log, e avise o IAlead.
 
 ---

@@ -1,5 +1,14 @@
 # Histórico de versões da especificação
 
+## v0.2.10 · 18/12/2026 · Segunda rodada do IAreview no LOTE-01
+
+O IAreview revisou o PR #1 na cabeça `912d7f0`, confirmou os cinco pontos da v0.2.9 e apontou dois novos (PR1-R2-01 e PR1-R2-02). Os dois foram aceitos e corrigidos antes de qualquer ficha começar. Nenhuma regra, ID ou decisão mudou.
+
+| Ponto | O que mudou | Onde |
+|---|---|---|
+| PR1-R2-01. Exemplos de teste versionados | Os exemplos que a verificação deve reprovar (documentos, listas, segredos, CPF e CNPJ, arquivos proibidos) são montados pelo próprio teste numa pasta temporária e nunca versionados; o padrão barrado não aparece literal no código do teste. A varredura e o verificador não ganham exclusão de caminho, e um exemplo de teste nunca entra na lista de números sintéticos | LOTE-01: regra comum; E0-02a (item 5 e invariantes); E0-02b (item 5, invariantes e "Parar se") |
+| PR1-R2-02. Modo "documentos" com `.md` lido por teste | PR só de documentos também exige que nenhum arquivo esteja em `src/`, `tests/` ou `tools/`; o aceite do E0-06a ganha o caso de um `.md` em `tests/`, que roda como PR comum | Plano §9.2 (v1.7); LOTE-01, E0-06a (item 1, aceite e invariantes) |
+
 ## v0.2.9 · 17/12/2026 · Revisão do LOTE-01 pelo IAreview
 
 O IAreview revisou o PR #1 (cabeça `a474e65`) e apontou cinco pontos no LOTE-01. Todos foram aceitos e corrigidos antes de qualquer ficha começar.
