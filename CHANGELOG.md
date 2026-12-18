@@ -1,5 +1,9 @@
 # Histórico de versões da especificação
 
+## Sistema — em desenvolvimento
+
+- E0-01: esqueleto do repositório com um único comando de verificação (`pwsh tools/verify.ps1`) para Windows e Linux.
+
 ## v0.2.11 · 18/12/2026 · Adendo PR1-R2-03 ao LOTE-01
 
 O IAreview mandou uma nota que não chegou antes da integração do PR #1: os `[Rule]` de exemplo dos testes da catraca ficavam de fora da regra dos exemplos não versionados. O E0-02a ainda não começou, então a ficha é corrigida no lugar (`GOVERNANCE.md` §11, item 6). Nenhuma regra, ID ou decisão mudou.

@@ -9,3 +9,9 @@
 *.ini
 # Histórico da revisão: fica fora do repositório (README.md §1).
 revisao/
+# Saídas de compilação, resultados de teste e artefatos da verificação.
+bin/
+obj/
+artifacts/
+TestResults/
+*.trx

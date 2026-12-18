@@ -6,6 +6,18 @@ Base: `HANDOFF - novo sistema do mercado.md` e Anexos A (proposta, revisão 54) 
 
 **Situação:** o desenho tem consenso técnico entre o arquiteto e o revisor independente. **Nenhuma garantia está comprovada até haver teste.** Continuam abertas decisões do usuário, confirmações da loja, validações do contador e provas de homologação, listadas separadamente em [OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
 
+## Compilar e verificar
+
+Pré-requisitos: SDK do .NET 10 fixado em `global.json` (só a correção de patch pode variar) e PowerShell 7 (`pwsh`), no Windows ou no Linux.
+
+Na raiz do repositório, rode:
+
+```pwsh
+pwsh tools/verify.ps1
+```
+
+A verificação restaura os pacotes com travamento (`--locked-mode`), compila com avisos como erro, confere a formatação com `dotnet format --verify-no-changes` e executa os testes. O script funciona a partir de qualquer pasta e termina com o resumo de cada passo.
+
 ## 1. Organização
 
 A pasta já está montada como ficará no repositório: `AGENTS.md` na raiz e o resto em `docs/`. A revisão fica em `revisao/` (fora do repositório do produto).
