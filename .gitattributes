@@ -1,2 +1,2 @@
-# Normaliza o texto no repositório; o E0-01 completa conforme o .editorconfig.
-* text=auto
+# Normaliza o texto no repositório em LF, coerente com o .editorconfig.
+* text=auto eol=lf

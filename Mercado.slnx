@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Kernel/">
+    <Project Path="src/Kernel/Mercado.Kernel/Mercado.Kernel.csproj" />
+  </Folder>
+</Solution>
