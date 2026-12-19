@@ -1,6 +1,6 @@
 # LOTE-01 — Fundação: repositório, verificação, CI, Kernel e ferramenta de arquitetura
 
-Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.7, §3 · corrigido com as duas rodadas de revisão do IAreview antes de iniciar (v0.2.9 e v0.2.10) e com o adendo PR1-R2-03 (v0.2.11), antes de o E0-02a começar · **Cada ficha é imutável depois de iniciada** (`GOVERNANCE.md` §11, item 6); uma ficha ainda não iniciada só muda por PR do IAlead, com a classe dela.
+Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUIREMENTS.md`, REG-05 · plano v1.7, §3 · corrigido com as duas rodadas de revisão do IAreview antes de iniciar (v0.2.9 e v0.2.10), com o adendo PR1-R2-03 (v0.2.11) e com as notas PR4-R2-01 e PR4-R2-02 do E0-01 (v0.2.12), antes de o E0-02a começar · **Cada ficha é imutável depois de iniciada** (`GOVERNANCE.md` §11, item 6); uma ficha ainda não iniciada só muda por PR do IAlead, com a classe dela.
 
 ## Cabeçalho
 
@@ -51,10 +51,10 @@ Etapa 0 · publicado pelo IAlead em 17/12/2026 · autorização da etapa: `REQUI
 **Comum a todas as fichas:**
 - Seguir o `AGENTS.md` inteiro: proibições (§3), quando parar (§5), fluxo (§6), qualidade dos testes (§8) e relatório (§9).
 - Pôr no PR o rótulo da classe e justificar no PR cada pacote novo (`AGENTS.md` §3, item 10). As versões ficam no `Directory.Packages.props`.
-- Usar as ferramentas de teste do `TESTING.md` §1: xUnit v3 em todo projeto de teste e FsCheck para propriedade.
+- Usar as ferramentas de teste do `TESTING.md` §1: xUnit v3 em todo projeto de teste e FsCheck para propriedade. Os testes rodam no modo Microsoft.Testing.Platform (`global.json`), e cada projeto de teste declara `<IsTestProject>true</IsTestProject>` no próprio `.csproj`; o projeto de apoio `tests/Mercado.Testing` não declara.
 - Nomes dos testes ligados a AC-R: os que este lote cria já estão em `TESTING.md` §10, nas linhas AC-R14, AC-R24 e AC-R25, como manda o plano §9.3. Use exatamente esses nomes; pode haver teste a mais. Se um nome precisar mudar, a matriz muda no mesmo PR. Nenhuma ficha deste lote cita AC-R em `[Rule]`: cada uma cobre só parte do critério, que continua na catraca.
 - Exemplos de teste da verificação (documentos, listas da catraca, segredos, CPF e CNPJ, arquivos proibidos) são montados pelo próprio teste numa pasta temporária e nunca versionados. O padrão barrado também não aparece literal no código do teste: o teste o compõe na execução (por exemplo, calcula os dígitos do CPF). A varredura e o verificador não ganham exclusão de caminho para acomodar testes.
-- O mesmo vale para os `[Rule]` de exemplo: ficam fora dos assemblies que a verificação lê. A lógica da catraca é testada com entradas em memória (IDs definidos, citações dos testes, lista e base); onde for preciso um assembly com `[Rule]`, o próprio teste o compila numa pasta temporária. Nenhum exemplo cita ID real, para nenhuma regra sair da catraca sem teste de verdade. A verificação lê todos os assemblies de teste da solução, sem exclusão.
+- O mesmo vale para os `[Rule]` de exemplo: ficam fora dos assemblies que a verificação lê. A lógica da catraca é testada com entradas em memória (IDs definidos, citações dos testes, lista e base); onde for preciso um assembly com `[Rule]`, o próprio teste o compila numa pasta temporária. Nenhum exemplo cita ID real, para nenhuma regra sair da catraca sem teste de verdade. A verificação lê todos os assemblies de teste da solução, sem exclusão: os dos projetos com `IsTestProject=true`, os mesmos que o passo `tests` roda.
 - `CHANGELOG.md`: nenhuma ficha deste lote muda algo para quem usa o sistema. Basta uma linha por ficha na seção `## Sistema — em desenvolvimento`, que o E0-01 cria no topo.
 
 **Fechamento:** o IAlead fecha este lote no cabeçalho do LOTE-02 (`GOVERNANCE.md` §5.5).
@@ -175,7 +175,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
 **Objetivo:** a verificação sabe quais regras existem e quais testes as citam. Ela falha quando uma regra fica sem teste fora da catraca e quando a catraca cresce.
 
 **Ler:**
-- `TESTING.md` §2, e §10 só para o formato das linhas;
+- `TESTING.md` §1 (execução dos testes) e §2, e §10 só para o formato das linhas;
 - `IMPLEMENTATION_PLAN.md` §3.1 (linha E0-02) e §9.3;
 - `GOVERNANCE.md` §4.2;
 - as tabelas que definem os IDs: `DOMAIN_RULES.md`; `FISCAL_SPEC.md` (FIS-INV); `SYNC_PROTOCOL.md` §1 (SYN-G); `MIGRATION_SPEC.md` (MIG, e C1 a C13); `TESTING.md` §10 (AC-R).
@@ -184,7 +184,7 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
 1. Projeto `tests/Mercado.Testing`, de apoio e referenciado só por projetos de teste, com o atributo `[Rule("ID")]`. Um teste pode ter mais de um atributo.
 2. Ferramenta `tools/Mercado.Verification`, um console .NET fora do produto, chamada pela `verify.ps1`, que:
    - lê os IDs **definidos** nas fontes acima. Um ID existe quando abre uma linha de tabela no seu documento de origem; menção em outro lugar não define;
-   - lê os `[Rule]` dos assemblies de teste compilados, pelos metadados e não pelo texto do código, de modo que um atributo comentado não conta;
+   - lê os `[Rule]` dos assemblies de teste compilados, pelos metadados e não pelo texto do código, de modo que um atributo comentado não conta. **Assemblies de teste são os dos projetos com `IsTestProject=true`, o mesmo conjunto que o passo `tests` roda** (`TESTING.md` §1). A `verify.ps1` descobre esse conjunto uma vez e passa à ferramenta os caminhos desses assemblies; a ferramenta lê só o que recebe e nunca procura assembly por pasta ou por nome. Assim, um projeto sem a declaração não conta cobertura, e a condição (a) reprova a retirada do ID da lista;
    - gera `artifacts/rules-matrix.md`, com regra × testes;
    - aplica a catraca `tests/rules-without-tests.txt` com as condições (a) a (e) do plano §9.3, inclusive a partida da catraca, recebendo a base do PR por parâmetro: no CI, o SHA base; na máquina, `git merge-base HEAD origin/main`.
 3. No fluxo do CI, passar o SHA base do PR à `verify.ps1` e buscar o histórico necessário para o `merge-base`.
@@ -193,9 +193,12 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
    - cada condição, de (a) a (e), reprova o caso errado e aprova o caso certo;
    - a exceção de (d), regra nova no mesmo PR, aprova;
    - a partida: base sem o arquivo e lista inicial exata aprova; a mesma lista com uma entrada que não é ID definido reprova;
-   - base indisponível reprova.
+   - base indisponível reprova;
+   - a ferramenta lê só os assemblies que recebe: com dois assemblies compilados pelo teste na mesma pasta temporária, cada um com `[Rule]` de um ID de exemplo diferente, e só um deles passado à ferramenta, o ID do outro continua sem teste e a retirada dele da lista reprova por (a).
 
    Os nomes desses testes são os registrados em `TESTING.md` §10, linha AC-R24.
+
+   O `.csproj` de `tests/Mercado.Verification.Tests` declara `<IsTestProject>true</IsTestProject>`, sem depender de pacote para isso (`TESTING.md` §1). O de `tests/Mercado.Testing` não declara, e a `verify.ps1` não roda testes nele.
 6. Pôr os três projetos novos na árvore do `PROJECT_STRUCTURE.md` §2. No `TESTING.md` §2, dizer onde fica o atributo e como gerar a matriz.
 
 **Não fazer:**
@@ -204,13 +207,14 @@ Classe: C · Executor: IAexec · Branch: `feat/E0-02a-rastreabilidade` · Depend
 - mudar IDs ou documentos de regra;
 - citar AC-R24 em `[Rule]`: esta ficha entrega só o mecanismo, e o resto do critério (corte de energia e métricas) vem depois. O AC-R24 fica na catraca.
 
-**Aceite:** AC-R24 (mecanismo). O PR mostra cada caso abaixo, com a saída resumida:
+**Aceite:** AC-R24 (mecanismo). O PR mostra o passo `tests` da `verify.ps1` rodando `tests/Mercado.Verification.Tests` e não rodando `tests/Mercado.Testing`, e cada caso abaixo, com a saída resumida:
 - ID sem teste e fora da lista: falha;
 - ID da lista que já tem teste: falha;
 - teste citando ID inexistente: falha;
 - ID acrescentado à lista em relação à base: falha;
 - o mesmo acréscimo, com a regra nova no PR: passa;
 - entrada da lista que não é ID definido: falha;
+- num clone descartável, um projeto de teste sem `IsTestProject=true` com `[Rule]` de um ID retirado da lista: o passo `tests` não o roda, a catraca não lê o assembly dele e a verificação falha por (a);
 - a lista inicial, com a base sem o arquivo: passa.
 
 Além disso, a `verify.ps1` fica verde com a lista inicial.
@@ -223,7 +227,7 @@ Além disso, a `verify.ps1` fica verde com a lista inicial.
 - O resultado é o mesmo em Windows e Linux: fim de linha, UTF-8 e ordem estável na matriz e na lista.
 - C1 a C13 vêm só do `MIGRATION_SPEC.md` e não se confundem com as pendências C do contador, no `OPEN_QUESTIONS.md`.
 - Nenhum documento ou lista de exemplo fica versionado: o verificador do E0-02b confere todo `.md` do repositório e reprovaria um exemplo com ID inexistente.
-- A ferramenta lê os `[Rule]` de todos os assemblies de teste da solução, sem lista de exclusão. `tests/Mercado.Verification.Tests` não tem `[Rule]` compilado: um exemplo com ID inexistente reprovaria o repositório por (c), e um com ID real tiraria a regra da catraca sem teste.
+- A ferramenta lê os `[Rule]` de todos os assemblies de teste da solução, sem lista de exclusão: os dos projetos com `IsTestProject=true`, o mesmo conjunto que o passo `tests` roda, nem mais nem menos. Um `[Rule]` em projeto que a verificação não roda nunca tira regra da catraca. `tests/Mercado.Verification.Tests` não tem `[Rule]` compilado: um exemplo com ID inexistente reprovaria o repositório por (c), e um com ID real tiraria a regra da catraca sem teste.
 
 **Pendências:** nenhuma.
 

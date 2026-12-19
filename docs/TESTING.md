@@ -1,6 +1,6 @@
 # Estratégia e critérios de testes
 
-Versão 0.2.9 · 17/12/2026 · Corrigida na revisão de coerência R4; §11 ligado à governança na v0.2.4; na v0.2.6, §5 item 6 (ADR-0025) e S10 (PI-05); na v0.2.7, ferramentas de teste no §1; na v0.2.9, nomes dos testes do LOTE-01 nas linhas AC-R14, AC-R24 e AC-R25 do §10 (`CHANGELOG.md`) · Consolidada após a revisão independente (rodadas R1 a R3).
+Versão 0.2.12 · 19/12/2026 · Corrigida na revisão de coerência R4; §11 ligado à governança na v0.2.4; na v0.2.6, §5 item 6 (ADR-0025) e S10 (PI-05); na v0.2.7, ferramentas de teste no §1; na v0.2.9, nomes dos testes do LOTE-01 nas linhas AC-R14, AC-R24 e AC-R25 do §10; na v0.2.12, modo de execução dos testes no §1 (`CHANGELOG.md`) · Consolidada após a revisão independente (rodadas R1 a R3).
 
 Os testes são o principal freio da manutenção por IA **[REV54]**. Nenhuma versão sai com teste falhando, e nenhuma regra de negócio existe sem teste. **Nenhum teste foi executado até aqui: não há implementação.** Tudo o que esta especificação garante só passa a valer quando o teste correspondente deste documento passar.
 
@@ -24,6 +24,8 @@ Os testes são o principal freio da manutenção por IA **[REV54]**. Nenhuma ver
 | Aceitação na loja | Aparelhos reais, um dia de vendas simuladas, ensaio de restauração e de volta | Roteiro em `deploy/runbooks/aceitacao.md` | Não; etapas 3 e 5 |
 
 **Ferramentas de teste** (escolhidas pelo IAlead no `docs/tasks/LOTE-01.md`, para todos os projetos seguirem o mesmo padrão): xUnit v3 em todos os projetos de teste; FsCheck para os testes de propriedade; Stryker.NET para mutação; Testcontainers para PostgreSQL e SQL Server; Avalonia.Headless para tela. A ferramenta dos testes de arquitetura sai da prova E0-P9 (ADR-0024). Trocar uma delas exige Decisão técnica registrada no PR e este parágrafo atualizado.
+
+**Execução dos testes** (decidida no E0-01, PR #4): o `dotnet test` roda no modo Microsoft.Testing.Platform, fixado no `global.json` (`test.runner`). O alvo VSTest e o `--logger trx` não funcionam nesse modo. A `tools/verify.ps1` reconhece um projeto de teste pela propriedade MSBuild `IsTestProject`, avaliada em todos os projetos da solução, sem filtro por pasta nem lista de exclusão, e roda cada um com `--minimum-expected-tests 1`: projeto de teste sem nenhum teste faz a verificação falhar. **Cada projeto de teste declara `<IsTestProject>true</IsTestProject>` no próprio `.csproj`,** porque o pacote `xunit.v3` sozinho não define a propriedade, e um projeto sem ela deixaria de rodar sem aviso. Projeto de apoio, como `tests/Mercado.Testing`, não declara. A catraca (§2) lê os `[Rule]` só desse mesmo conjunto de projetos: teste que a verificação não roda não conta cobertura.
 
 ## 2. Rastreabilidade das regras
 

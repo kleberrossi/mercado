@@ -4,6 +4,16 @@
 
 - E0-01: esqueleto do repositório com um único comando de verificação (`pwsh tools/verify.ps1`) para Windows e Linux.
 
+## v0.2.12 · 19/12/2026 · Notas do IAreview no E0-01 (issue #5)
+
+O IAreview aprovou o PR #4 (E0-01) com duas notas. As duas foram aceitas. Na conferência da ficha (PR #6), o IAreview apontou o PR6-R1-01, também aceito. O E0-02a ainda não começou, então a ficha é corrigida no lugar (`GOVERNANCE.md` §11, item 6). Nenhuma regra, ID ou decisão mudou.
+
+| Ponto | O que mudou | Onde |
+|---|---|---|
+| PR4-R2-01. Modo dos testes | O `dotnet test` roda no modo Microsoft.Testing.Platform, fixado no `global.json`; a `verify.ps1` reconhece projeto de teste por `IsTestProject` e exige ao menos um teste por projeto | `TESTING.md` §1 |
+| PR4-R2-02. `IsTestProject` declarado | Cada projeto de teste declara `<IsTestProject>true</IsTestProject>` no `.csproj`: o IAlead conferiu que o `xunit.v3` 4.0.4 sozinho deixa a propriedade vazia, e o projeto deixaria de rodar sem aviso | `TESTING.md` §1; LOTE-01: regra comum, E0-02a (Ler, item 5, Aceite) |
+| PR6-R1-01. Assemblies que a catraca lê | São os dos projetos com `IsTestProject=true`, o mesmo conjunto que o passo `tests` roda; a `verify.ps1` passa os caminhos à ferramenta, que não procura por pasta nem por nome. Um projeto sem a declaração não conta cobertura | `TESTING.md` §1; LOTE-01: regra comum, E0-02a (item 2, item 5, Aceite, invariantes) |
+
 ## v0.2.11 · 18/12/2026 · Adendo PR1-R2-03 ao LOTE-01
 
 O IAreview mandou uma nota que não chegou antes da integração do PR #1: os `[Rule]` de exemplo dos testes da catraca ficavam de fora da regra dos exemplos não versionados. O E0-02a ainda não começou, então a ficha é corrigida no lugar (`GOVERNANCE.md` §11, item 6). Nenhuma regra, ID ou decisão mudou.
