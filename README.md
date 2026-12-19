@@ -1,6 +1,6 @@
 # Especificação técnica e arquitetural — sistema novo do Mercado
 
-**Versão 0.2.11 · 18/12/2026 · Consolidada após a revisão técnica independente (rodadas R1 a R3), corrigida na revisão de coerência documental R4 e com os ajustes finais do CD04. Arquitetura aprovada pelo revisor. A v0.2.3 acrescentou o plano de implementação; a v0.2.4 acrescentou a governança do desenvolvimento (proposta, aguardando o usuário); a v0.2.5 aplicou a revisão dessa governança e registrou a decisão sobre os dados da loja; a v0.2.6 prepara a arquitetura para agentes de IA externos (ADR-0025) e resolve os achados PI-01 a PI-08 do plano, sem mudar a baseline v0.2.2 além das correções descritas no `CHANGELOG.md`; a v0.2.7 registra as aprovações do proprietário (`REQUIREMENTS.md`, REG-05), põe a governança em vigor e publica o primeiro lote da etapa 0 ([docs/tasks/LOTE-01.md](docs/tasks/LOTE-01.md)); a v0.2.8 torna o repositório público, sem GitHub Pro (REG-06); a v0.2.9 e a v0.2.10 corrigem o LOTE-01 com as duas rodadas de revisão do IAreview; a v0.2.11 traz o adendo PR1-R2-03.** Mudanças em [CHANGELOG.md](CHANGELOG.md).
+**Versão 0.2.12 · 19/12/2026 · Consolidada após a revisão técnica independente (rodadas R1 a R3), corrigida na revisão de coerência documental R4 e com os ajustes finais do CD04. Arquitetura aprovada pelo revisor. A v0.2.3 acrescentou o plano de implementação; a v0.2.4 acrescentou a governança do desenvolvimento (proposta, aguardando o usuário); a v0.2.5 aplicou a revisão dessa governança e registrou a decisão sobre os dados da loja; a v0.2.6 prepara a arquitetura para agentes de IA externos (ADR-0025) e resolve os achados PI-01 a PI-08 do plano, sem mudar a baseline v0.2.2 além das correções descritas no `CHANGELOG.md`; a v0.2.7 registra as aprovações do proprietário (`REQUIREMENTS.md`, REG-05), põe a governança em vigor e publica o primeiro lote da etapa 0 ([docs/tasks/LOTE-01.md](docs/tasks/LOTE-01.md)); a v0.2.8 torna o repositório público, sem GitHub Pro (REG-06); a v0.2.9 e a v0.2.10 corrigem o LOTE-01 com as duas rodadas de revisão do IAreview; a v0.2.11 traz o adendo PR1-R2-03; a v0.2.12 registra o modo de execução dos testes e aplica as notas do IAreview no E0-01.** Mudanças em [CHANGELOG.md](CHANGELOG.md).
 
 Base: `HANDOFF - novo sistema do mercado.md` e Anexos A (proposta, revisão 54) a E, **com as erratas de [ERRATA_ANEXOS.md](docs/ERRATA_ANEXOS.md)**. As decisões da seção 14 do handoff e as regras de segurança da seção 16 foram preservadas. Onde esta especificação decide algo novo, há um ADR.
 
@@ -71,6 +71,8 @@ A pasta já está montada como ficará no repositório: `AGENTS.md` na raiz e o 
 | Alta | Desempenho nos PCs antigos | 13 metas, PC de referência, amostra e aquecimento definidos, servidor que também é caixa | `TESTING.md` §9 | AC-R24 |
 
 ## 3. O que a v0.2 mudou
+
+**v0.2.12:** notas do IAreview no E0-01. O `TESTING.md` §1 registra que os testes rodam no modo Microsoft.Testing.Platform e que cada projeto de teste declara `IsTestProject` no próprio `.csproj`; a ficha do E0-02a passa a exigir isso.
 
 **v0.2.11:** adendo PR1-R2-03 ao LOTE-01, antes de o E0-02a começar. Os `[Rule]` de exemplo dos testes da catraca ficam fora dos assemblies que a verificação lê, e nenhum cita ID real. O E0-04 e o E0-05 ganham no plano as regras que evitam o mesmo problema no LOTE-02.
 
